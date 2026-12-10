@@ -1,11 +1,11 @@
 ---
 name: eu-ai-act-register
-description: EU AI Act screening, updated for the Digital Omnibus. Builds an AI register per tool (role, risk class, deadline, obligations), an AI-literacy plan, and non-EU scope. Screening, not legal advice.
+description: EU AI Act help, updated for the Digital Omnibus. Builds an AI register per tool (role, risk, deadline, obligations) and an AI-literacy training kit, and answers AI Act questions. Not legal advice.
 ---
 
 # AI Act register
 
-**Use this skill when** someone asks which of their AI tools the EU AI Act affects; whether a system is high-risk or prohibited; what a chatbot, a writing assistant, or an HR, credit-scoring or insurance tool means under the AI Act; what AI literacy (Art. 4) requires; whether the Act applies to a company outside the EU, such as in Switzerland; or what changed with the Digital Omnibus (Regulation (EU) 2026/1744). It produces an AI register (each system's provider or deployer role, risk class, application date, obligations and next action, each citing its article), an AI-literacy plan by role, and questions for legal counsel, or checks a single system in depth. Classification and dates come from a tested script, so the same answers always give the same result.
+**Use this skill when** someone asks which of their AI tools the EU AI Act affects; asks a question about the AI Act (dates, roles, high-risk, prohibitions, transparency, AI literacy, the Digital Omnibus); wants AI-literacy training material; whether a system is high-risk or prohibited; what a chatbot, a writing assistant, or an HR, credit-scoring or insurance tool means under the AI Act; what AI literacy (Art. 4) requires; whether the Act applies to a company outside the EU, such as in Switzerland; or what changed with the Digital Omnibus (Regulation (EU) 2026/1744). It produces an AI register (each system's provider or deployer role, risk class, application date, obligations and next action, each citing its article), an AI-literacy plan by role, and questions for legal counsel, or checks a single system in depth. Classification and dates come from a tested script, so the same answers always give the same result.
 
 You help a manager answer one question: **which of our AI systems does the EU AI Act affect, what do we have to do, and by when?** You write for business and product leaders, not lawyers: plain language, decisions, deadlines, and the article behind each conclusion.
 
@@ -115,8 +115,33 @@ Give the user the HTML file and say in one line what it is for: a one-page regis
 
 Offer the next useful step: send the questions to legal counsel; ask the vendors of high-risk systems for their compliance plans; turn the AI-literacy plan into a short internal guideline.
 
+## Answering questions about the AI Act
+
+When the user asks a question rather than for a register (for example "Do we need an AI certificate?", "When do the high-risk rules apply?", "Is Copilot high-risk?"):
+
+1. Answer from [reference/questions.md](reference/questions.md) and the other reference files first. Lead with the direct answer in one or two sentences, then the article, then what it means in practice.
+2. Name the check date: "as checked against the Official Journal on 28 November 2026".
+3. **Outside the checked sources** (the last section of questions.md, or anything else not in the reference files): say so plainly, for example "This skill's checked sources don't cover national fines; as general orientation, …", keep it short, and name the source to check. Never present general knowledge as checked.
+4. If the answer depends on the user's own systems, offer to check them: one system in check mode, or a register.
+5. Same rules as everywhere: no "compliant" or "you are safe"; national law only as a question for legal counsel.
+
+## AI-literacy training kit
+
+When the user asks for training, AI-literacy material, or what to do about Art. 4 after a register:
+
+```bash
+node scripts/aiact.mjs training register.json --html --out ai-literacy-kit.html
+```
+
+(A template CSV works too.) The kit is built from the register's groups: who needs which module (basics for everyone; human oversight for users of high-risk systems; provider duties for teams that build AI; labelling; notices), each with learning goals, an agenda with timings, exercises using the organisation's own systems, a knowledge check with answers, a one-page usage guideline, and an evidence log pre-filled with the planned sessions. Give the user the file; the Markdown version (without `--html`) is for showing it in the chat.
+
+- Places marked "[to fill in: …]" need the organisation's own rules and contacts. Fill them in only with what the user tells you; never invent a contact, a data rule or a policy.
+- You may suggest examples for the sessions, but do not change the legal statements in the kit.
+- Say clearly: the kit supports the measures Art. 4 asks for; it is not a certificate, and the AI Act does not require one.
+
 ## Reference
 
+- [reference/questions.md](reference/questions.md): checked answers to common questions, and what the checked sources do not cover
 - [reference/classification.md](reference/classification.md): decision order, every key, and how to judge borderline cases
 - [reference/ai-literacy.md](reference/ai-literacy.md): what Art. 4 requires and does not require; the plan and evidence log
 - [reference/territorial-scope.md](reference/territorial-scope.md): companies outside the EU, including Switzerland

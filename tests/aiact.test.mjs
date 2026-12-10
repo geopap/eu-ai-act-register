@@ -310,3 +310,50 @@ test('CSV import: a row with more cells than the header is an error, not silentl
   const { importCsv } = await import('../scripts/import.mjs');
   assert.throws(() => importCsv('AI system;Who built it;Who uses it\nTool;vendor;HR; Finance\n'), /Row 2 has more cells than the header/);
 });
+
+test('training kit: modules follow the register, every group gets the basics, log covers every session', async () => {
+  const { trainingKit, trainingMarkdown } = await import('../scripts/training.mjs');
+  const input = JSON.parse(readFileSync(fileURLToPath(new URL('../examples/company-register.json', import.meta.url)), 'utf8'));
+  const reg = register(input, { asOf: '2026-11-28' });
+  const kit = trainingKit(reg);
+  const by = Object.fromEntries(kit.groups.map((g) => [g.group, g.modules]));
+  assert.equal(kit.groups.length, reg.literacy.length);
+  for (const g of kit.groups) assert.equal(g.modules[0], 'baseline');
+  assert.deepEqual(by['HR recruiters'], ['baseline', 'oversight']);
+  assert.deepEqual(by['Digital & data team'], ['baseline', 'builder']);
+  assert.deepEqual(by['Internal communications'], ['baseline', 'labelling']);
+  assert.deepEqual(by['Office staff'], ['baseline']);
+  assert.equal(kit.log.length, kit.groups.reduce((n, g) => n + g.modules.length, 0));
+  const oversight = kit.modules.find((m) => m.key === 'oversight');
+  assert.ok(oversight.systems.includes('CV screening in recruiting'));
+  assert.ok(!oversight.systems.includes('Microsoft 365 Copilot'));
+  const md = trainingMarkdown(kit);
+  assert.ok(md.includes('It does not require a certificate'));
+  assert.ok(!/\b(compliant|certified|you are safe)\b/i.test(md));
+  assert.ok(md.includes('[to fill in:'));
+});
+
+test('training kit: HTML is self-contained and escapes user text; CLI works from a CSV', async () => {
+  const { trainingKit, trainingHtml } = await import('../scripts/training.mjs');
+  const { page } = await import('../scripts/html.mjs');
+  const reg = register({ company: { name: '<b>X</b>' }, systems: [{ name: 'Tool <i>', sourcing: 'vendor', users: ['Team "A" <script>'] }] }, { asOf: '2026-11-28' });
+  const html = trainingHtml(trainingKit(reg), page);
+  assert.ok(!/<script/i.test(html));
+  assert.ok(html.includes('Team &quot;A&quot; &lt;script&gt;'));
+  assert.ok(!/(src|href)=["']?https?:/i.test(html));
+  const { execFileSync } = await import('node:child_process');
+  const script = fileURLToPath(new URL('../scripts/aiact.mjs', import.meta.url));
+  const csv = fileURLToPath(new URL('../examples/company-register.csv', import.meta.url));
+  const md = execFileSync('node', [script, 'training', csv, '--company', 'Varnholt Group (fictional)', '--as-of', '2026-11-28'], { encoding: 'utf8' });
+  assert.match(md, /^# AI-literacy training kit: Varnholt Group \(fictional\)/);
+});
+
+test('questions.md states the same check date as the rules, and SKILL.md links it', () => {
+  const q = readFileSync(fileURLToPath(new URL('../reference/questions.md', import.meta.url)), 'utf8');
+  const skill = readFileSync(fileURLToPath(new URL('../SKILL.md', import.meta.url)), 'utf8');
+  const { fmtDate } = { fmtDate: (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+  assert.ok(q.includes(fmtDate(LEGAL_BASIS.checked)), 'check date in questions.md');
+  assert.ok(skill.includes(fmtDate(LEGAL_BASIS.checked)), 'check date in SKILL.md');
+  assert.ok(skill.includes('reference/questions.md'));
+  assert.ok(q.includes('## Not covered by the checked sources'));
+});

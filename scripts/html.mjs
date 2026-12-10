@@ -156,7 +156,7 @@ export function checkHtml(r, asOf) {
   return registerHtml({ company: {}, asOf, results: [r], counts, literacy: literacyPlan([r]) }, { title: `AI Act check: ${r.name}` });
 }
 
-function page(title, body, snapshot) {
+export function page(title, body, snapshot) {
   return `<!doctype html>
 <html lang="en">
 <head>

@@ -66,6 +66,12 @@ The bundled script needs Node.js 18 or later. It has no dependencies, needs no A
 
 Prefer a form to a chat? The free [EU AI Act self-check](https://georgepapadongonas.com/tools/eu-ai-act-check/) gives a first answer for one system in your browser.
 
+### Questions and AI-literacy training
+
+Ask it anything about the AI Act, for example *"Do we need an AI certificate?"* or *"When do the high-risk rules apply now?"*. Answers come from [checked sources](reference/questions.md) with the article and the check date, and anything those sources don't cover is marked as such.
+
+After a register, ask for training: you get an **AI-literacy training kit** built from your own tools and teams. It says who needs which module (basics for everyone, human oversight for users of high-risk systems, provider duties for teams that build AI, labelling), with learning goals, a timed agenda, exercises, a knowledge check, a one-page usage guideline and a pre-filled evidence log. See the [example kit](examples/training-kit.md). Art. 4 asks for measures and a record, not a certificate; the kit is a starting point for those measures.
+
 ### Already have a list of your AI tools in Excel?
 
 Upload it and ask: *"Here is our list of AI tools. Which ones does the AI Act affect?"* Claude reads the columns it can use, asks only about rows where a missing fact would change the result, and leaves out personal data such as owners' names or e-mail addresses.
@@ -95,6 +101,7 @@ node scripts/aiact.mjs register examples/company-register.json --html --out regi
 |---|---|
 | [Company register](examples/company-register.md) | 12 typical tools of a fictional mid-sized company: one prohibited, two transparency duties, three high-risk, six minimal, and the AI-literacy plan |
 | [Company register as CSV](examples/company-register.csv) | The same 12 tools in the spreadsheet template; gives the identical register |
+| [Training kit](examples/training-kit.md) | The AI-literacy training kit for the same 12 tools and 11 teams |
 | [CV screening](examples/cv-screening.md) | A high-risk deployer: obligations, worker information, dates, oversight training |
 | [Customer chatbot](examples/customer-chatbot.md) | A provider's transparency duty that already applies |
 | [Swiss company](examples/swiss-company.md) | Territorial scope: selling into the EU, output used in the EU, and an internal tool that stays out of scope |

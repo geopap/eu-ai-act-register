@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (10 December 2026)
+
+- **AI-literacy training kit** (`training` command, Markdown or `--html`). Built from the register: who needs which module (basics for everyone; human oversight for users of high-risk systems, Art. 26(2); provider duties for teams that build AI; labelling, Art. 50(4); notices, Art. 50(3)), each with learning goals, a timed agenda, exercises using the organisation's own systems, and a knowledge check with answers. Plus a one-page usage guideline and an evidence log pre-filled with the planned sessions. Places that need the organisation's own rules are marked "[to fill in: …]"; the skill fills them only with what the user says.
+- **Question mode.** New `reference/questions.md` with checked answers to common questions (dates, the Digital Omnibus, AI literacy, roles, high-risk, prohibitions, transparency, non-EU companies) and a list of what the checked sources do not cover. SKILL.md: answer from these first, name the check date, and mark anything else as not checked.
+- Description updated to mention questions and training (196 characters).
+- Example: `examples/training-kit.md`. 3 new tests, 31 in total.
+
 ## 1.2.0 (10 December 2026)
 
 - **Spreadsheet input.** Give the skill an Excel or CSV list of your AI tools. Claude maps the columns, asks only about rows where a missing fact changes the result, and never copies names or e-mail addresses into the register.
