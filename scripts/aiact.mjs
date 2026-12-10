@@ -4,6 +4,8 @@
 //
 //   node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]
 //   node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]
+//   node aiact.mjs import <tools.csv> [--company NAME] [--non-eu] [--out register.json]
+//   (register also reads a .csv directly, with the same --company and --non-eu options)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -11,6 +13,7 @@ import {
   LEGAL_BASIS, PROHIBITED, ANNEX_III, DEROGATIONS, TRANSPARENCY, DATES, TIMELINE, OBLIGATIONS, TIER_LABEL,
 } from './rules.mjs';
 import { registerHtml, checkHtml } from './html.mjs';
+import { importCsv } from './import.mjs';
 
 const SOURCING = ['vendor', 'in-house', 'vendor-modified', 'own-name'];
 const EXCLUSIONS = {
@@ -364,6 +367,7 @@ function args(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--json') o.json = true;
     else if (argv[i] === '--html') o.html = true;
+    else if (argv[i] === '--non-eu') o.nonEu = true;
     else if (argv[i].startsWith('--')) o[argv[i].slice(2)] = argv[++i];
     else o._.push(argv[i]);
   }
@@ -375,11 +379,27 @@ function main(argv) {
   const [cmd, file] = a._;
   const asOf = a['as-of'] ?? today();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) throw new Error('--as-of must be a date like 2026-11-28');
-  if (!file || !['register', 'check'].includes(cmd)) {
-    throw new Error('Usage:\n  node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]\n  node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]');
+  if (!file || !['register', 'check', 'import'].includes(cmd)) {
+    throw new Error('Usage:\n  node aiact.mjs register <register.json | tools.csv> [--as-of YYYY-MM-DD] [--json | --html] [--out file]\n  node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]\n  node aiact.mjs import <tools.csv> [--company NAME] [--non-eu] [--out register.json]');
   }
   if (a.json && a.html) throw new Error('Choose either --json or --html.');
-  const input = JSON.parse(readFileSync(file, 'utf8'));
+  let input;
+  let note = '';
+  if (/\.csv$/i.test(file)) {
+    if (cmd === 'check') throw new Error('check takes one system as JSON; use register for a CSV list.');
+    const company = { ...(a.company ? { name: a.company } : {}), euEstablished: !a.nonEu };
+    const imported = importCsv(readFileSync(file, 'utf8'), { company });
+    input = imported.input;
+    if (imported.ignored.length) note = `Ignored columns (not used for screening): ${imported.ignored.join(', ')}`;
+  } else {
+    input = JSON.parse(readFileSync(file, 'utf8'));
+  }
+  if (note) console.error(note);
+  if (cmd === 'import') {
+    const text = JSON.stringify(input, null, 2);
+    if (a.out) { writeFileSync(a.out, text); return `Wrote ${a.out} (${input.systems.length} systems)`; }
+    return text;
+  }
   let text;
   if (cmd === 'register') {
     const reg = register(input, { asOf });

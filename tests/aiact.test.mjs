@@ -246,3 +246,67 @@ test('CLI writes HTML with --html --out, and rejects --json with --html', async 
   assert.throws(() => execFileSync('node', [script, 'check', ex, '--json', '--html'], { stdio: 'pipe' }));
   rmSync(dir, { recursive: true });
 });
+
+test('CSV import: the Varnholt CSV gives exactly the same register as the JSON', async () => {
+  const { importCsv } = await import('../scripts/import.mjs');
+  const json = JSON.parse(readFileSync(fileURLToPath(new URL('../examples/company-register.json', import.meta.url)), 'utf8'));
+  const csv = readFileSync(fileURLToPath(new URL('../examples/company-register.csv', import.meta.url)), 'utf8');
+  const { input, ignored } = importCsv(csv, { company: json.company });
+  assert.deepEqual(ignored, []);
+  assert.deepEqual(input.systems, json.systems);
+  assert.equal(registerMarkdown(register(input, { asOf: '2026-11-28' })), registerMarkdown(register(json, { asOf: '2026-11-28' })));
+});
+
+test('CSV import: semicolons, BOM, CRLF, quoted cells, plain-language values; unknown columns ignored', async () => {
+  const { importCsv } = await import('../scripts/import.mjs');
+  const csv = '﻿AI system;Who built it;Used for decisions about people;Profiles people;Transparency;Owner;E-mail;Who uses it\r\n'
+    + '"CV ranking; vendor";Bought from a SaaS supplier;Recruitment;ja;;Jane Doe;jane@example.com;"HR recruiters; Hiring managers"\r\n'
+    + '"Chatbot ""Max""\nfor customers";In-house (we built it);;no;interaction, synthetic;John Roe;john@example.com;Service team\r\n';
+  const { input, ignored } = importCsv(csv);
+  assert.deepEqual(ignored, ['Owner', 'E-mail']);
+  const [cv, bot] = input.systems;
+  assert.equal(cv.name, 'CV ranking; vendor');
+  assert.equal(cv.sourcing, 'vendor');
+  assert.deepEqual(cv.annexIII, ['recruitment']);
+  assert.equal(cv.profiling, true);
+  assert.deepEqual(cv.users, ['HR recruiters', 'Hiring managers']);
+  assert.equal(bot.name, 'Chatbot "Max"\nfor customers');
+  assert.equal(bot.sourcing, 'in-house');
+  assert.deepEqual(bot.transparency, ['interaction', 'synthetic']);
+  assert.ok(!JSON.stringify(input).includes('example.com'));
+  assert.ok(!JSON.stringify(input).includes('Jane'));
+  const reg = register(input, { asOf: '2026-11-28' });
+  assert.equal(reg.results.find((r) => r.name.startsWith('CV')).tier, 'high');
+});
+
+test('CSV import: clear errors with spreadsheet row numbers', async () => {
+  const { importCsv } = await import('../scripts/import.mjs');
+  assert.throws(() => importCsv('AI system,Profiles people\nTool A,maybe\n'), /Row 2, column "Profiles people": "maybe" is not yes or no/);
+  assert.throws(() => importCsv('AI system,Who built it\nTool A,vendor\n,vendor\n'), /Row 3: the "AI system" cell is empty/);
+  assert.throws(() => importCsv('Tool name x,Purpose\nA,B\n'), /No "AI system" \(name\) column/);
+  assert.throws(() => importCsv('AI system,Who built it\n'), /at least one AI system/);
+  assert.throws(() => importCsv('AI system,Who built it\nTool A,a cousin\n'), /Row 2, column "Who built it"/);
+});
+
+test('templates match the import columns', async () => {
+  const { TEMPLATE_HEADERS, parseCsv } = await import('../scripts/import.mjs');
+  const csv = readFileSync(fileURLToPath(new URL('../templates/ai-tools-template.csv', import.meta.url)), 'utf8');
+  assert.deepEqual(parseCsv(csv)[0], TEMPLATE_HEADERS);
+  assert.ok(existsSync(fileURLToPath(new URL('../templates/ai-tools-template.xlsx', import.meta.url))));
+});
+
+test('CLI screens a CSV directly and imports it to JSON', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const script = fileURLToPath(new URL('../scripts/aiact.mjs', import.meta.url));
+  const csv = fileURLToPath(new URL('../examples/company-register.csv', import.meta.url));
+  const md = execFileSync('node', [script, 'register', csv, '--company', 'Varnholt Group (fictional)', '--as-of', '2026-11-28'], { encoding: 'utf8' });
+  assert.equal(md.trim(), readFileSync(fileURLToPath(new URL('../examples/company-register.md', import.meta.url)), 'utf8').trim());
+  const json = JSON.parse(execFileSync('node', [script, 'import', csv, '--non-eu'], { encoding: 'utf8' }));
+  assert.equal(json.company.euEstablished, false);
+  assert.equal(json.systems.length, 12);
+});
+
+test('CSV import: a row with more cells than the header is an error, not silently cut', async () => {
+  const { importCsv } = await import('../scripts/import.mjs');
+  assert.throws(() => importCsv('AI system;Who built it;Who uses it\nTool;vendor;HR; Finance\n'), /Row 2 has more cells than the header/);
+});
