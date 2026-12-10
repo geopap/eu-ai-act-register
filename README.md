@@ -37,11 +37,24 @@ For engineering-level depth on a single system (technical documentation, FRIA dr
 
 ## Install
 
+Pick the one that fits how you work.
+
+**Claude app (claude.ai, desktop or mobile), no terminal needed**
+1. Download [`eu-ai-act-register.zip`](https://github.com/geopap/eu-ai-act-register/releases/latest/download/eu-ai-act-register.zip) from the latest release.
+2. In Claude's settings, turn on code execution (file creation), then upload the ZIP under **Skills**. Anthropic's guide: [Using Skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
+3. Start a new chat and ask your question (examples below).
+
+**Claude Code**
 ```bash
 git clone https://github.com/geopap/eu-ai-act-register.git ~/.claude/skills/eu-ai-act-register
 ```
 
-Then ask Claude, for example:
+**Other AI coding agents** (OpenAI Codex, Gemini CLI, GitHub Copilot and others that read the open [Agent Skills](https://agentskills.io) format)
+```bash
+npx skills add geopap/eu-ai-act-register
+```
+
+Then ask, for example:
 
 > *"Here are the AI tools we use: Microsoft 365 Copilot for office staff, a chatbot we built on our website, a vendor CV-screening tool in HR, and a credit check for consumer financing. Which ones does the AI Act affect?"*
 
@@ -49,7 +62,9 @@ Then ask Claude, for example:
 
 > *"We are a Swiss company selling software to German customers. Does the AI Act apply to us?"*
 
-Requires Node.js 18 or later for the bundled script. No dependencies, no API keys, no network access: your descriptions stay on your machine.
+The bundled script needs Node.js 18 or later. It has no dependencies, needs no API keys and makes no network calls. In Claude Code and other local agents your descriptions stay on your machine; in the Claude app they are handled like any other chat. If the script cannot run, the skill says so and marks its answer as unverified, instead of guessing.
+
+Prefer a form to a chat? The free [EU AI Act self-check](https://georgepapadongonas.com/tools/eu-ai-act-check/) gives a first answer for one system in your browser.
 
 ## Try the script directly
 
