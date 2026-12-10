@@ -189,3 +189,14 @@ test('committed examples match what the script generates', () => {
     assert.equal(readFileSync(mdPath, 'utf8').trim(), generated.trim(), `${name}.md is out of date: regenerate it`);
   }
 });
+
+test('SKILL.md frontmatter fits the Claude app limits (name <= 64, description <= 200)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const md = readFileSync(new URL('../SKILL.md', import.meta.url), 'utf8');
+  const name = md.match(/^name: (.*)$/m)[1];
+  const desc = md.match(/^description: (.*)$/m)[1];
+  assert.ok(name.length <= 64, `name is ${name.length} characters`);
+  assert.ok(desc.length <= 200, `description is ${desc.length} characters`);
+  assert.match(name, /^[a-z0-9-]+$/);
+  assert.ok(!/: |#/.test(desc), 'description must be a plain YAML scalar (no ": " or "#")');
+});

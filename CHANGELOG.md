@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 (10 December 2026)
+
+- Shorter skill description (195 characters), within the Claude app's 200-character limit. The detailed "when to use" guidance moved into the skill body.
+- New test: name and description fit the Claude app's limits and are valid YAML.
+
 ## 1.0.2 (10 December 2026)
 
 - Works in the Claude app: each release has a ZIP to upload under Skills (`npm run package` builds it)
