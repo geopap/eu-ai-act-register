@@ -200,3 +200,49 @@ test('SKILL.md frontmatter fits the Claude app limits (name <= 64, description <
   assert.match(name, /^[a-z0-9-]+$/);
   assert.ok(!/: |#/.test(desc), 'description must be a plain YAML scalar (no ": " or "#")');
 });
+
+test('HTML register: one self-contained page with every system, the details, literacy plan and legal basis', async () => {
+  const { registerHtml } = await import('../scripts/html.mjs');
+  const input = JSON.parse(readFileSync(fileURLToPath(new URL('../examples/company-register.json', import.meta.url)), 'utf8'));
+  const reg = register(input, { asOf: '2026-11-28' });
+  const html = registerHtml(reg);
+  assert.match(html, /^<!doctype html>/);
+  for (const r of reg.results) assert.ok(html.includes(r.name.replace(/&/g, '&amp;')), r.name);
+  for (const s of ['Systems that need action', 'AI-literacy plan (Art. 4)', 'Evidence log', 'Key dates', 'Screening, not legal advice', 'checked on 28&nbsp;November&nbsp;2026']) assert.ok(html.includes(s), s);
+  assert.ok(html.includes(`<b>${reg.counts.high}</b>high-risk, from Dec 2027`));
+  // Self-contained: no scripts and no external resources.
+  assert.ok(!/<script/i.test(html));
+  assert.ok(!/(src|href)=["']?https?:/i.test(html));
+  // Snapshot for the README image: summary only.
+  const snap = registerHtml(reg, { snapshot: true });
+  assert.ok(!snap.includes('Systems that need action'));
+  assert.ok(snap.includes('class="snapshot"'));
+});
+
+test('HTML escapes user text, and check mode has no count tiles', async () => {
+  const { registerHtml, checkHtml } = await import('../scripts/html.mjs');
+  const sys = { name: '<img src=x onerror=alert(1)> Bot', description: '"quoted" & <b>', sourcing: 'vendor', users: ['Staff'] };
+  const html = registerHtml(register({ company: { name: 'A & B <AG>' }, systems: [sys, { name: 'Other', sourcing: 'vendor' }] }, { asOf: '2026-11-28' }));
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt; Bot'));
+  assert.ok(html.includes('A &amp; B &lt;AG&gt;'));
+  const one = checkHtml(classify(sys, { asOf: '2026-11-28' }), '2026-11-28');
+  assert.ok(one.includes('AI Act check: &lt;img'));
+  assert.ok(!one.includes('class="kpis"'));
+});
+
+test('CLI writes HTML with --html --out, and rejects --json with --html', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'aiact-'));
+  const script = fileURLToPath(new URL('../scripts/aiact.mjs', import.meta.url));
+  const ex = fileURLToPath(new URL('../examples/cv-screening.json', import.meta.url));
+  const out = join(dir, 'check.html');
+  const msg = execFileSync('node', [script, 'check', ex, '--as-of', '2026-11-28', '--html', '--out', out], { encoding: 'utf8' });
+  assert.match(msg, /Wrote /);
+  assert.match(readFileSync(out, 'utf8'), /AI Act check: CV screening in recruiting/);
+  assert.throws(() => execFileSync('node', [script, 'check', ex, '--json', '--html'], { stdio: 'pipe' }));
+  rmSync(dir, { recursive: true });
+});

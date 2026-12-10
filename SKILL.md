@@ -79,6 +79,14 @@ node scripts/aiact.mjs register register.json
 node scripts/aiact.mjs check system.json
 ```
 
+Then write the one-page visual version, with the same content, for the user to download, print or forward:
+
+```bash
+node scripts/aiact.mjs register register.json --html --out ai-act-register.html
+```
+
+Use `check … --html --out ai-act-check.html` in check mode. Save the file where the user can open it (in the Claude app, in the outputs folder so it can be downloaded). Never edit the HTML by hand; it must match the script.
+
 Add `--as-of YYYY-MM-DD` to screen as of another date, and `--json` for machine-readable output. If the script reports an invalid key, fix the file using the valid keys it lists, and run it again. Requires Node.js 18 or later.
 
 **If Node.js is not available** (the command is not found, or you cannot run code here): tell the user plainly that the tested script could not run. Do not present a classification as the script's result. You may give a provisional first view using the reference files, marked **"Unverified: the classification script did not run"** at the top, with every point phrased as a question for legal counsel. Suggest running the skill in Claude Code, or the browser self-check at https://georgepapadongonas.com/tools/eu-ai-act-check/ for a single system.
@@ -91,6 +99,8 @@ Show the script's Markdown output, and add above it **three to five sentences in
 - what needs preparation for **2 December 2027** (Annex III high-risk) or **2 August 2028** (Annex I);
 - that AI literacy applies to everyone, and what that does and does not require;
 - what is provisional, and which questions to send to legal counsel.
+
+Give the user the HTML file and say in one line what it is for: a one-page register to forward to management or legal, or to save as a PDF from the browser (Print → Save as PDF).
 
 Offer the next useful step: send the questions to legal counsel; ask the vendors of high-risk systems for their compliance plans; turn the AI-literacy plan into a short internal guideline.
 

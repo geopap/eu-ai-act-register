@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (10 December 2026)
+
+- **One-page visual register:** `--html --out file.html` writes the register as a single, self-contained page (the summary shown in the README, then the details per system, the AI-literacy plan with an evidence log, the questions for legal counsel and the key dates). It has no scripts or external resources, prints cleanly to A4 and can be saved as a PDF. Works in register and check mode.
+- The skill now gives the user this file after every screening, to forward to management or legal.
+- The README image is rendered from the same HTML, so it always matches what users get.
+- Four new tests (22 in total), including escaping of user text.
+
 ## 1.0.4 (10 December 2026)
 
 From the first end-to-end test in the Claude app (all classes, roles and dates were correct):

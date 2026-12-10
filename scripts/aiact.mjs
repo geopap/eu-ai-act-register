@@ -2,14 +2,15 @@
 // eu-ai-act-register: deterministic EU AI Act screening for one system or a whole company.
 // Zero dependencies, no network. Same input, same result.
 //
-//   node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json]
-//   node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json]
+//   node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]
+//   node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
   LEGAL_BASIS, PROHIBITED, ANNEX_III, DEROGATIONS, TRANSPARENCY, DATES, TIMELINE, OBLIGATIONS, TIER_LABEL,
 } from './rules.mjs';
+import { registerHtml, checkHtml } from './html.mjs';
 
 const SOURCING = ['vendor', 'in-house', 'vendor-modified', 'own-name'];
 const EXCLUSIONS = {
@@ -362,6 +363,7 @@ function args(argv) {
   const o = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--json') o.json = true;
+    else if (argv[i] === '--html') o.html = true;
     else if (argv[i].startsWith('--')) o[argv[i].slice(2)] = argv[++i];
     else o._.push(argv[i]);
   }
@@ -374,15 +376,23 @@ function main(argv) {
   const asOf = a['as-of'] ?? today();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) throw new Error('--as-of must be a date like 2026-11-28');
   if (!file || !['register', 'check'].includes(cmd)) {
-    throw new Error('Usage:\n  node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json]\n  node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json]');
+    throw new Error('Usage:\n  node aiact.mjs register <register.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]\n  node aiact.mjs check <system.json> [--as-of YYYY-MM-DD] [--json | --html] [--out file]');
   }
+  if (a.json && a.html) throw new Error('Choose either --json or --html.');
   const input = JSON.parse(readFileSync(file, 'utf8'));
+  let text;
   if (cmd === 'register') {
     const reg = register(input, { asOf });
-    return a.json ? JSON.stringify(reg, null, 2) : registerMarkdown(reg);
+    text = a.json ? JSON.stringify(reg, null, 2) : a.html ? registerHtml(reg) : registerMarkdown(reg);
+  } else {
+    const r = classify(input.system ?? input, { asOf, company: input.company ?? {} });
+    text = a.json ? JSON.stringify(r, null, 2) : a.html ? checkHtml(r, asOf) : checkMarkdown(r, asOf);
   }
-  const r = classify(input.system ?? input, { asOf, company: input.company ?? {} });
-  return a.json ? JSON.stringify(r, null, 2) : checkMarkdown(r, asOf);
+  if (a.out) {
+    writeFileSync(a.out, text);
+    return `Wrote ${a.out}`;
+  }
+  return text;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
