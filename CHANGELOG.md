@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (10 December 2026)
+
+- Renamed from ai-act-register to eu-ai-act-register, so the name matches how people search. GitHub redirects the old URL. If you installed the skill before, clone it again under the new name.
+
 ## 1.0.0 (28 November 2026)
 
 First release.

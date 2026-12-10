@@ -1,5 +1,5 @@
 // Renders the example register as an HTML page for the README image.
-// Usage: node tools/render-image.mjs > /tmp/register.html, then screenshot it (see README "Development").
+// Usage: node tools/render-image.mjs > /tmp/register.html, then screenshot it (for example with headless Chrome at --window-size=1352,1040).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { register, fmtDate } from '../scripts/aiact.mjs';
@@ -49,5 +49,5 @@ console.log(`<!doctype html><html><head><meta charset="utf-8"><style>
     <div class="kpi m"><b>${c.minimal}</b>minimal: AI literacy only</div>
   </div>
   <table><thead><tr><th>#</th><th>AI system · role</th><th>Class</th><th>Applies</th><th>Next action</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="foot"><span>Every result cites its article · plus an AI-literacy plan by role and questions for legal counsel</span><span>ai-act-register · screening, not legal advice</span></p>
+  <p class="foot"><span>Every result cites its article · plus an AI-literacy plan by role and questions for legal counsel</span><span>eu-ai-act-register · screening, not legal advice</span></p>
 </div></body></html>`);

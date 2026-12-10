@@ -1,5 +1,5 @@
 ---
-name: ai-act-register
+name: eu-ai-act-register
 description: Screen an organisation's AI systems against the EU AI Act, as amended by the Digital Omnibus (Regulation (EU) 2026/1744). From a plain list of AI tools and uses, produce an AI register (each system's provider or deployer role, risk class, application date, obligations and next action, each citing its article), an AI-literacy plan by role (Art. 4), and questions for legal counsel. Also checks a single system in depth, and answers whether the Act applies to a company outside the EU, such as in Switzerland. Use when someone asks which of their AI tools the AI Act affects, whether a system is high-risk or prohibited, what Copilot, ChatGPT, a chatbot or an HR or credit-scoring tool means under the AI Act, what AI literacy requires, or what changed with the Digital Omnibus. Classification and dates come from a tested script, so the same answers always give the same result. Screening, not legal advice.
 ---
 
