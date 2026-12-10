@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 (10 December 2026)
+
+From the first end-to-end test in the Claude app (all classes, roles and dates were correct):
+
+- The summary opens with the count by class. It no longer says "X of your Y tools are affected", since every system in scope is covered, if only through AI literacy.
+- National law (employment law, works councils, data protection) is raised only as a question for legal counsel, marked as outside the screening, never stated as a conclusion.
+
 ## 1.0.3 (10 December 2026)
 
 - Shorter skill description (195 characters), within the Claude app's 200-character limit. The detailed "when to use" guidance moved into the skill body.
