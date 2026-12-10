@@ -1,6 +1,6 @@
 # Disclaimer
 
-**ai-act-register provides screening, not legal advice.**
+**eu-ai-act-register provides screening, not legal advice.**
 
 - It gives a structured first assessment of AI systems under Regulation (EU) 2024/1689 (the AI Act), as amended by Regulation (EU) 2026/1744, based only on the information you provide.
 - It reflects the law as of the "checked" date shown in every result and in [reference/legal-basis.md](reference/legal-basis.md). Later amendments, delegated or implementing acts, Commission guidelines, codes of practice, standards and national laws may change the result.

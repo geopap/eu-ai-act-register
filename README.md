@@ -1,10 +1,10 @@
-# ai-act-register
+# eu-ai-act-register
 
 **Paste the AI tools your company uses. Get your EU AI Act register: each system's role, risk class, deadline and obligations with the article behind it, plus an AI-literacy plan by role. Ten minutes, offline, before you call legal.**
 
 A Claude skill, up to date with the **Digital Omnibus** (Regulation (EU) 2026/1744). Legal basis checked against the Official Journal on 28 November 2026.
 
-[![CI](https://github.com/geopap/ai-act-register/actions/workflows/ci.yml/badge.svg)](https://github.com/geopap/ai-act-register/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/geopap/eu-ai-act-register/actions/workflows/ci.yml/badge.svg)](https://github.com/geopap/eu-ai-act-register/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![AI Act register for a fictional company: 12 tools, 1 prohibited, 2 with transparency duties now, 3 high-risk from December 2027, 6 minimal risk](docs/register.png)
 
@@ -38,7 +38,7 @@ For engineering-level depth on a single system (technical documentation, FRIA dr
 ## Install
 
 ```bash
-git clone https://github.com/geopap/ai-act-register.git ~/.claude/skills/ai-act-register
+git clone https://github.com/geopap/eu-ai-act-register.git ~/.claude/skills/eu-ai-act-register
 ```
 
 Then ask Claude, for example:
