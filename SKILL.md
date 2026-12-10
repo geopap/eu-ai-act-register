@@ -78,6 +78,8 @@ node scripts/aiact.mjs check system.json
 
 Add `--as-of YYYY-MM-DD` to screen as of another date, and `--json` for machine-readable output. If the script reports an invalid key, fix the file using the valid keys it lists, and run it again. Requires Node.js 18 or later.
 
+**If Node.js is not available** (the command is not found, or you cannot run code here): tell the user plainly that the tested script could not run. Do not present a classification as the script's result. You may give a provisional first view using the reference files, marked **"Unverified: the classification script did not run"** at the top, with every point phrased as a question for legal counsel. Suggest running the skill in Claude Code, or the browser self-check at https://georgepapadongonas.com/tools/eu-ai-act-check/ for a single system.
+
 ## Step 4: Present the result
 
 Show the script's Markdown output, and add above it **three to five sentences in plain language**:

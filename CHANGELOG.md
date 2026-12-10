@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (10 December 2026)
+
+- Works in the Claude app: each release has a ZIP to upload under Skills (`npm run package` builds it)
+- Install line for other agents that read the Agent Skills format: `npx skills add geopap/eu-ai-act-register`
+- If Node.js is not available, the skill says the script did not run and marks any answer as unverified, instead of guessing
+
 ## 1.0.1 (10 December 2026)
 
 - Renamed from ai-act-register to eu-ai-act-register, so the name matches how people search. GitHub redirects the old URL. If you installed the skill before, clone it again under the new name.
