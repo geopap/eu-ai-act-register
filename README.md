@@ -72,7 +72,10 @@ Prefer a form to a chat? The free [EU AI Act self-check](https://georgepapadongo
 node scripts/aiact.mjs register examples/company-register.json
 node scripts/aiact.mjs check examples/cv-screening.json
 node scripts/aiact.mjs register examples/swiss-company.json --as-of 2026-11-28 --json
+node scripts/aiact.mjs register examples/company-register.json --html --out register.html
 ```
+
+`--html` writes the one-page visual register shown at the top of this page, with the details, the AI-literacy plan, the questions for legal counsel and the key dates below it. It is a single file with no scripts or external resources, so it can be emailed, printed or saved as a PDF.
 
 ## Examples
 
