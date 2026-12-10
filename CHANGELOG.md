@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (10 December 2026)
+
+- **Spreadsheet input.** Give the skill an Excel or CSV list of your AI tools. Claude maps the columns, asks only about rows where a missing fact changes the result, and never copies names or e-mail addresses into the register.
+- **Templates:** `templates/ai-tools-template.xlsx` (drop-down lists, input hints and a "How to fill it in" sheet with every valid key) and `templates/ai-tools-template.csv`. Both are in the release ZIP, so Claude can hand them out.
+- The script reads a template CSV directly (`register tools.csv --company NAME [--non-eu]`) and converts it to the JSON input (`import`). Comma or semicolon separated, with a BOM, Windows line endings, quoted cells, yes/no (also ja/nein) and plain-language values such as "Vendor (bought)". Unknown columns are ignored and reported; errors name the spreadsheet row and column.
+- The Varnholt example as CSV gives the identical register (tested). 28 tests.
+
 ## 1.1.0 (10 December 2026)
 
 - **One-page visual register:** `--html --out file.html` writes the register as a single, self-contained page (the summary shown in the README, then the details per system, the AI-literacy plan with an evidence log, the questions for legal counsel and the key dates). It has no scripts or external resources, prints cleanly to A4 and can be saved as a PDF. Works in register and check mode.

@@ -66,6 +66,18 @@ The bundled script needs Node.js 18 or later. It has no dependencies, needs no A
 
 Prefer a form to a chat? The free [EU AI Act self-check](https://georgepapadongonas.com/tools/eu-ai-act-check/) gives a first answer for one system in your browser.
 
+### Already have a list of your AI tools in Excel?
+
+Upload it and ask: *"Here is our list of AI tools. Which ones does the AI Act affect?"* Claude reads the columns it can use, asks only about rows where a missing fact would change the result, and leaves out personal data such as owners' names or e-mail addresses.
+
+No list yet? Start from the template: [Excel, with drop-down lists and a "How to fill it in" sheet](templates/ai-tools-template.xlsx) or [CSV](templates/ai-tools-template.csv). One row per system; only "AI system" and "Who built it" are required. A filled-in template goes straight into the script, so the same file always gives the same register:
+
+```bash
+node scripts/aiact.mjs register our-ai-tools.csv --company "Example AG"
+```
+
+Comma- and semicolon-separated files both work, so a CSV saved from Excel in German or French settings is fine. See [the example as CSV](examples/company-register.csv).
+
 ## Try the script directly
 
 ```bash
@@ -82,6 +94,7 @@ node scripts/aiact.mjs register examples/company-register.json --html --out regi
 | Example | Shows |
 |---|---|
 | [Company register](examples/company-register.md) | 12 typical tools of a fictional mid-sized company: one prohibited, two transparency duties, three high-risk, six minimal, and the AI-literacy plan |
+| [Company register as CSV](examples/company-register.csv) | The same 12 tools in the spreadsheet template; gives the identical register |
 | [CV screening](examples/cv-screening.md) | A high-risk deployer: obligations, worker information, dates, oversight training |
 | [Customer chatbot](examples/customer-chatbot.md) | A provider's transparency duty that already applies |
 | [Swiss company](examples/swiss-company.md) | Territorial scope: selling into the EU, output used in the EU, and an internal tool that stays out of scope |
