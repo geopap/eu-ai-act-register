@@ -83,5 +83,14 @@ for r, values in enumerate(rows, start=1):
         elif values[1] in ("", "Article") and values[2] in ("How to fill it in", "Meaning"):
             cell.font = Font(bold=True)
 
+find = wb.create_sheet("Find your AI tools", 1)
+find.column_dimensions["A"].width = 6
+find.column_dimensions["B"].width = 120
+find.cell(row=1, column=2, value="Have you found all your AI tools? Check these sources before you screen.").font = Font(bold=True, size=14)
+for i, item in enumerate(spec["discovery"], start=3):
+    find.cell(row=i, column=1, value="☐")
+    c = find.cell(row=i, column=2, value=item)
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+
 wb.save(out)
 print(f"Wrote {out.relative_to(out.parent.parent)}")

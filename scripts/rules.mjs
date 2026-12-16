@@ -124,3 +124,25 @@ export const TIER_LABEL = {
   limited: 'Transparency duties',
   minimal: 'Minimal risk',
 };
+
+// Review triggers that apply to every system, whatever its class.
+export const GENERAL_TRIGGERS = [
+  'A new purpose, or a new group of users',
+  'New kinds of data, especially personal or sensitive data',
+  'More autonomy: from suggesting to deciding, or less human review of its results',
+  'A new vendor, model or major version, or a change to how you modified it',
+  'Use in new countries, especially the first use of its output in the EU',
+  'An incident, a complaint, or a wrong result that affected someone',
+];
+
+// Where AI tools that are missing from the list usually are (the "thirteenth tool").
+export const DISCOVERY = [
+  'Spend: expense reports, company cards and purchase orders for AI subscriptions',
+  'AI features switched on inside software you already use: CRM, HR and recruiting, helpdesk, office suite, analytics, ERP (check admin settings and vendor release notes)',
+  'Browser extensions and plug-ins: writing assistants, translators, summarisers',
+  'Meeting recorders and note-takers that join calls',
+  'Single sign-on and app logs: new apps connected with company accounts',
+  'IT and data teams: scripts, models, API keys and cloud bills for AI services',
+  'Suppliers and agencies that use AI on your behalf, for example to screen applicants or answer customers',
+  'Ask each team: "Which tools help you write, analyse, decide or talk to customers, including free ones?"',
+];

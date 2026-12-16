@@ -1,7 +1,7 @@
 // HTML output: a one-page AI Act register to download, print or save as PDF.
 // Same data as the Markdown output; only the layout differs. No scripts, no external files.
-import { fmtDate, literacyPlan, LITERACY_BASELINE } from './aiact.mjs';
-import { LEGAL_BASIS, TIMELINE, TIER_LABEL } from './rules.mjs';
+import { fmtDate, literacyPlan, LITERACY_BASELINE, OWNERSHIP_INTRO, OVERSIGHT_NOTE, missingOwner } from './aiact.mjs';
+import { LEGAL_BASIS, TIMELINE, TIER_LABEL, GENERAL_TRIGGERS, DISCOVERY } from './rules.mjs';
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Keep "2 Dec 2027" on one line.
@@ -10,6 +10,7 @@ const BADGE = { prohibited: 'p', high: 'h', limited: 'l', minimal: 'm', 'out-of-
 const monthYear = (iso) => fmtDate(iso).replace(/^\d+ (\w{3})\w* (\d{4})$/, '$1 $2');
 
 const CSS = `
+ul.check { list-style: none; padding-left: 4px; } ul.check li { margin: 4px 0; }
   * { box-sizing: border-box; margin: 0; }
   body { font: 15px/1.45 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; background: #f4f5f7; color: #111827; padding: 32px 16px; }
   main { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
@@ -97,6 +98,26 @@ function systemDetail(r) {
   </section>`;
 }
 
+const triggerList = (r) => `<ul>${r.triggers.map((t) => `<li>${h(t.short)}: <b>${h(t.becomes)}</b> <span class="ref">(${h(t.ref)})</span></li>`).join('')}</ul>`;
+const missingCell = (v) => (v ? h(v) : '<span class="warn">missing</span>');
+
+function ownershipSection(results) {
+  const missing = missingOwner(results);
+  const rows = results.map((r) => `<tr><td><b>${h(r.name)}</b></td><td>${missingCell(r.owner)}</td><td>${missingCell(r.canStop)}</td><td>${r.triggers.length ? triggerList(r) : '<span class="muted">General triggers only</span>'}</td></tr>`).join('');
+  return `<section class="card">
+    <h2>Ownership and review</h2>
+    <p>${h(OWNERSHIP_INTRO)}</p>
+    ${missing.length ? `<p class="warn" style="margin-top:10px">${missing.length} of ${results.length} systems have no named owner or off switch. Name them as roles.</p>` : ''}
+    <table style="margin-top:12px"><thead><tr><th>AI system</th><th>Owner</th><th>Can stop it</th><th>Review when (class-changing)</th></tr></thead><tbody>${rows}</tbody></table>
+    ${results.some((r) => r.tier === 'high' && r.roles.includes('deployer')) ? `<p class="muted" style="margin-top:10px">${h(OVERSIGHT_NOTE)}</p>` : ''}
+    <h3 style="margin:18px 0 6px">Review every system when there is</h3><ul>${GENERAL_TRIGGERS.map((t) => `<li>${h(t)}</li>`).join('')}</ul>
+  </section>`;
+}
+
+function discoverySection() {
+  return `<section class="card"><h2>Have you found all your AI?</h2><p>A register is only as complete as its list. Check these sources for tools that are missing:</p><ul class="check">${DISCOVERY.map((d) => `<li>☐ ${h(d)}</li>`).join('')}</ul></section>`;
+}
+
 function literacySection(literacy) {
   if (!literacy.length) return `<section class="card"><h2>AI-literacy plan (Art. 4)</h2><p>Add the groups who use each system (<code>users</code>) to generate the plan.</p></section>`;
   const rows = literacy.map((g) => `<tr><td><b>${h(g.group)}</b></td><td>${h(g.systems.join(', '))}</td><td>${g.baselineOnly ? 'Baseline only' : h(g.needs.join('. '))}</td><td>${g.baselineOnly ? '–' : h(g.measures.join('. '))}</td></tr>`).join('');
@@ -107,7 +128,7 @@ function literacySection(literacy) {
     <p style="margin:10px 0 14px"><b>Baseline for every group:</b> ${h(LITERACY_BASELINE.needs)}. Suggested: ${h(LITERACY_BASELINE.measures)}.</p>
     <table><thead><tr><th>Group</th><th>Systems</th><th>In addition to the baseline</th><th>Additional measures</th></tr></thead><tbody>${rows}</tbody></table>
     <h3 style="margin:18px 0 6px">Evidence log</h3>
-    <p class="muted">Keep it internally. Review it when tools or roles change, for example every six months as good practice.</p>
+    <p class="muted">Keep it internally. Review it when tools or roles change.</p>
     <table class="log"><thead><tr><th>Date</th><th>Group</th><th>Measure</th><th>Who took part</th><th>Next review</th></tr></thead><tbody>${log}</tbody></table>
   </section>`;
 }
@@ -140,10 +161,12 @@ export function registerHtml(reg, { title, snapshot = false } = {}) {
   const qs = results.flatMap((r) => r.questions.map((q) => `<li><b>${h(r.name)}:</b> ${h(q)}</li>`));
   const body = [
     summary,
-    `<section class="card"><h2>Systems that need action</h2>${act.length ? act.map(systemDetail).join('') : '<p>None beyond AI literacy.</p>'}</section>`,
+    `<section class="card"><h2>Systems that need action</h2>${act.length ? act.map((r) => systemDetail(r)).join('') : '<p>None beyond AI literacy.</p>'}</section>`,
     rest.length ? `<section class="card"><h2>Minimal risk and out of scope</h2><ul>${rest.map((r) => `<li><b>${h(r.name)}</b>: ${h(r.tierLabel.toLowerCase())}. ${h(r.reasons[0]?.text ?? '')} <span class="ref">(${h(r.reasons[0]?.ref ?? '')})</span>${r.notes.length ? ` ${h(r.notes.join(' '))}` : ''}</li>`).join('')}</ul></section>` : '',
+    ownershipSection(results),
     literacySection(literacy),
     qs.length ? `<section class="card"><h2>Questions for legal counsel</h2><ul>${qs.join('')}</ul></section>` : '',
+    discoverySection(),
     `<section class="card"><h2>Key dates</h2><ul>${timeline.map((t) => `<li><b>${nb(fmtDate(t.date))}</b>${t.date <= asOf ? ' (applies)' : ''}: ${h(t.what)}</li>`).join('')}</ul></section>`,
     `<section class="card">${legalFooter(legalBasis)}<p class="muted noprint" style="margin-top:8px;font-size:13px">To share it as a PDF, use your browser's Print → Save as PDF.</p></section>`,
   ];

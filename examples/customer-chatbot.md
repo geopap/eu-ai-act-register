@@ -18,6 +18,11 @@ Screening as of 28 November 2026.
 **Notes**
 - Personal data: check whether a GDPR data protection impact assessment (GDPR Art. 35) is required.
 
+**Owner:** not named yet · **Can stop it:** not named yet
+
+**Review it when its use changes**
+- If it is used for decisions about people (hiring, performance, credit, insurance pricing, education): **High-risk** *(Art. 6(2), Annex III)*
+
 ## AI-literacy plan (Art. 4)
 
 Providers and deployers must take measures to support the AI literacy of staff and others using AI on their behalf, such as contractors. No certificate, fixed course or specific level is required; an internal record is enough evidence.
@@ -29,7 +34,7 @@ Providers and deployers must take measures to support the AI literacy of staff a
 | E-commerce development team | Website service chatbot | Provider duties for what you build: risk management, data quality and bias, documentation, human-oversight design, transparency design | Technical training for the build team, linked to the project’s compliance checklist |
 | Customer service team | Website service chatbot | Baseline only | – |
 
-**Evidence log** (keep it internally; review it when tools or roles change, for example every six months as good practice):
+**Evidence log** (keep it internally; review it when tools or roles change):
 
 | Date | Group | Measure | Who took part | Next review |
 |---|---|---|---|---|

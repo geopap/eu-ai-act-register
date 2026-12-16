@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
   LEGAL_BASIS, PROHIBITED, ANNEX_III, DEROGATIONS, TRANSPARENCY, DATES, TIMELINE, OBLIGATIONS, TIER_LABEL,
+  GENERAL_TRIGGERS, DISCOVERY,
 } from './rules.mjs';
 import { registerHtml, checkHtml, page } from './html.mjs';
 import { trainingKit, trainingMarkdown, trainingHtml } from './training.mjs';
@@ -204,6 +205,9 @@ function finish({ sys, roles, tier, reasons, notes, questions, obligations, dead
     provisional: (sys.uncertain ?? []).length > 0,
     users: sys.users ?? [],
     builders: sys.builders ?? [],
+    owner: sys.ownerRole ?? null,
+    canStop: sys.stopRole ?? null,
+    triggers: [],
     scope,
     sortKey: `${urgency}-${tierDeadline?.date ?? '9999'}-${sys.name}`,
   };
@@ -221,6 +225,90 @@ function nextAction({ roles, tier, derogation, tierDeadline, asOf }) {
   return 'AI literacy only.';
 }
 
+// ---------- review triggers ----------
+// Each candidate describes a realistic change in use. It is reported only if re-running the classification
+// with that change actually changes the class or the role, so every trigger is backed by the rules.
+const TRIGGER_CANDIDATES = [
+  {
+    when: (s, r) => !['high', 'prohibited', 'out-of-scope'].includes(r.tier) && !(s.annexIII ?? []).length && !s.annexI,
+    change: (s) => ({ ...s, annexIII: ['recruitment'], derogation: undefined }),
+    text: 'If it is used for decisions about people (hiring, performance, credit, insurance pricing, education)',
+    short: 'Used for decisions about people',
+    ref: 'Art. 6(2), Annex III',
+  },
+  {
+    when: (s, r) => Boolean(r.derogation) && !s.profiling,
+    change: (s) => ({ ...s, profiling: true }),
+    text: 'If it starts profiling people, the Art. 6(3) exception no longer applies',
+    short: 'Starts profiling people',
+    ref: 'Art. 6(3)',
+  },
+  {
+    when: (s, r) => Boolean(r.derogation),
+    change: (s) => ({ ...s, derogation: undefined }),
+    text: 'If it stops being a narrow or preparatory task and starts to shape the decision itself',
+    short: 'Starts to shape the decision itself',
+    ref: 'Art. 6(3)',
+  },
+  {
+    when: (s, r) => s.sourcing === 'vendor' && r.tier === 'high',
+    change: (s) => ({ ...s, sourcing: 'vendor-modified' }),
+    text: 'If you modify it substantially or change its intended purpose',
+    short: 'Substantially modified, or a new purpose',
+    ref: 'Art. 25(1)(b), (c)',
+  },
+  {
+    when: (s, r) => s.sourcing === 'vendor' && r.tier === 'high',
+    change: (s) => ({ ...s, sourcing: 'own-name' }),
+    text: 'If you put your own name or trademark on it',
+    short: 'Your name or trademark on it',
+    ref: 'Art. 25(1)(a)',
+  },
+  {
+    when: (s, r) => r.tier !== 'prohibited' && (s.transparency ?? []).includes('synthetic') && !(s.transparency ?? []).includes('deepfake'),
+    change: (s) => ({ ...s, transparency: [...s.transparency, 'deepfake'] }),
+    text: 'If you publish realistic images, audio or video of real people, places or events made with it',
+    short: 'Realistic content of real people or events published',
+    ref: 'Art. 50(4)',
+  },
+  {
+    when: (s, r) => r.tier !== 'prohibited' && ((s.transparency ?? []).includes('emotion') || (s.annexIII ?? []).includes('biometric')),
+    change: (s) => ({ ...s, prohibited: ['emotion-workplace'] }),
+    text: 'If it is used to infer the emotions of employees or students',
+    short: 'Used to infer emotions at work or in education',
+    ref: 'Art. 5(1)(f)',
+  },
+  {
+    when: (s, r) => r.tier === 'out-of-scope' && !r.scope?.excluded,
+    change: (s) => ({ ...s, scope: { ...s.scope, outputUsedInEu: true } }),
+    text: 'If its output starts being used in the EU',
+    short: 'Output used in the EU',
+    ref: 'Art. 2(1)(c)',
+  },
+];
+
+/** Changes in use that would change this system's class or role, each confirmed by re-running classify(). */
+export function reviewTriggers(sys, opts = {}, base = classify(sys, opts)) {
+  const out = [];
+  for (const c of TRIGGER_CANDIDATES) {
+    if (!c.when(sys, base)) continue;
+    const next = classify(c.change(sys), opts);
+    const roleChange = next.role !== base.role;
+    if (next.tierLabel === base.tierLabel && !roleChange) continue;
+    const gained = next.roles.filter((x) => !base.roles.includes(x));
+    const roleText = gained.length ? `you also become its ${gained.join(' and ')}` : `you become its ${next.role.toLowerCase()}`;
+    const becomes = next.tierLabel !== base.tierLabel ? `${next.tierLabel}${roleChange ? `, and ${roleText}` : ''}` : roleText;
+    out.push({ if: c.text, short: c.short ?? c.text, becomes, ref: c.ref });
+  }
+  return out;
+}
+
+/** classify() plus the review triggers. */
+export function screen(sys, opts = {}) {
+  const r = classify(sys, opts);
+  return { ...r, triggers: reviewTriggers(sys, opts, r) };
+}
+
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -230,7 +318,7 @@ export function register(input, { asOf = today() } = {}) {
   const systems = input.systems ?? (Array.isArray(input) ? input : [input]);
   const errors = systems.flatMap((s, i) => validate(s, i));
   if (errors.length) throw new Error(errors.join('\n'));
-  const results = systems.map((s) => classify(s, { asOf, company })).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  const results = systems.map((s) => screen(s, { asOf, company })).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
   const counts = Object.fromEntries(Object.keys(TIER_LABEL).map((t) => [t, results.filter((r) => r.tier === t).length]));
   return { company, asOf, legalBasis: LEGAL_BASIS, results, counts, literacy: literacyPlan(results), timeline: TIMELINE };
 }
@@ -278,7 +366,7 @@ export function literacyPlan(results) {
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const refList = (items) => items.map((x) => `- ${x.text} *(${x.ref})*`).join('\n');
 
-export function systemMarkdown(r, level = '###', { withLiteracy = true } = {}) {
+export function systemMarkdown(r, level = '###', { withLiteracy = true, withReview = true } = {}) {
   const out = [`${level} ${r.id ? `${r.id} · ` : ''}${r.name}`];
   if (r.description) out.push(`*${r.description}*`);
   out.push(`**${r.tierLabel}** · ${r.role}${r.provisional ? ' · *provisional: open questions below*' : ''}`);
@@ -289,6 +377,10 @@ export function systemMarkdown(r, level = '###', { withLiteracy = true } = {}) {
   if (dated.length) out.push('', '**When**', dated.map((d) => `- ${d.what}: ${d.status === 'Applies now' ? `applies now (since ${fmtDate(d.date)})` : `from ${fmtDate(d.date)}`}`).join('\n'));
   if (r.notes.length) out.push('', '**Notes**', r.notes.map((n) => `- ${n}`).join('\n'));
   if (r.questions.length) out.push('', '**Open questions**', r.questions.map((q) => `- ${q}`).join('\n'));
+  if (withReview) {
+    out.push('', `**Owner:** ${r.owner ?? 'not named yet'} · **Can stop it:** ${r.canStop ?? 'not named yet'}`);
+    if (r.triggers?.length) out.push('', '**Review it when its use changes**', r.triggers.map((t) => `- ${t.if}: **${t.becomes}** *(${t.ref})*`).join('\n'));
+  }
   return out.join('\n');
 }
 
@@ -320,18 +412,47 @@ export function registerMarkdown(reg) {
     '',
     '## Systems that need action',
     '',
-    act.length ? act.map((r) => systemMarkdown(r, '###', { withLiteracy: false })).join('\n\n') : 'None beyond AI literacy.',
+    act.length ? act.map((r) => systemMarkdown(r, '###', { withLiteracy: false, withReview: false })).join('\n\n') : 'None beyond AI literacy.',
   ];
   const minimal = results.filter((r) => r.tier === 'minimal' || r.tier === 'out-of-scope');
   if (minimal.length) {
     out.push('', '## Minimal risk and out of scope', '', minimal.map((r) => `- **${r.name}**: ${r.tierLabel.toLowerCase()}. ${r.reasons[0].text} *(${r.reasons[0].ref})*${r.notes.length ? ` ${r.notes.join(' ')}` : ''}`).join('\n'));
   }
+  out.push('', ...ownershipMarkdown(results));
   out.push('', ...literacyMarkdown(literacy));
   const qs = results.flatMap((r) => r.questions.map((q) => `- **${r.name}**: ${q}`));
   if (qs.length) out.push('', '## Questions for legal counsel', '', ...qs);
   out.push('', '## Key dates', '', reg.timeline.map((t) => `- **${fmtDate(t.date)}**${t.date <= asOf ? ' (applies)' : ''}: ${t.what}`).join('\n'));
+  out.push('', ...discoveryMarkdown());
   out.push('', footer(legalBasis));
   return out.filter((x) => x !== null).join('\n');
+}
+
+export const OWNERSHIP_INTRO = 'Every system needs an owner who answers for it and someone who can switch it off, as roles rather than names. Review a system when its use changes, not on a fixed calendar: the triggers below are the changes that would change its class or your role.';
+export const OVERSIGHT_NOTE = 'For high-risk systems you use, the person who can stop it should be the human-oversight lead, with the competence, training and authority to act (Art. 26(2)).';
+export const missingOwner = (results) => results.filter((r) => r.tier !== 'out-of-scope' && (!r.owner || !r.canStop));
+const triggerText = (r) => (r.triggers.length ? r.triggers.map((t) => `${t.short}: **${t.becomes}** *(${t.ref})*`).join('<br>') : 'General triggers only');
+
+export function ownershipMarkdown(results) {
+  const missing = missingOwner(results);
+  const out = [
+    '## Ownership and review',
+    '',
+    OWNERSHIP_INTRO,
+    '',
+    '| AI system | Owner | Can stop it | Review when (class-changing) |',
+    '|---|---|---|---|',
+    ...results.map((r) => `| ${esc(r.name)} | ${r.owner ? esc(r.owner) : '**missing**'} | ${r.canStop ? esc(r.canStop) : '**missing**'} | ${triggerText(r)} |`),
+    '',
+  ];
+  if (missing.length) out.push(`**${missing.length} of ${results.length} systems have no named owner or off switch.** Name them as roles.`, '');
+  if (results.some((r) => r.tier === 'high' && r.roles.includes('deployer'))) out.push(OVERSIGHT_NOTE, '');
+  out.push('**Review every system when there is:**', '', ...GENERAL_TRIGGERS.map((t) => `- ${t}`));
+  return out;
+}
+
+export function discoveryMarkdown() {
+  return ['## Have you found all your AI?', '', 'A register is only as complete as its list. Check these sources for tools that are missing:', '', ...DISCOVERY.map((d) => `- [ ] ${d}`)];
 }
 
 export function literacyMarkdown(literacy) {
@@ -347,7 +468,7 @@ export function literacyMarkdown(literacy) {
     '|---|---|---|---|',
     ...literacy.map((g) => `| ${esc(g.group)} | ${esc(g.systems.join(', '))} | ${g.baselineOnly ? 'Baseline only' : esc(g.needs.join('. '))} | ${g.baselineOnly ? '–' : esc(g.measures.join('. '))} |`),
     '',
-    '**Evidence log** (keep it internally; review it when tools or roles change, for example every six months as good practice):',
+    '**Evidence log** (keep it internally; review it when tools or roles change):',
     '',
     '| Date | Group | Measure | Who took part | Next review |',
     '|---|---|---|---|---|',
@@ -410,7 +531,7 @@ function main(argv) {
     const reg = register(input, { asOf });
     text = a.json ? JSON.stringify(reg, null, 2) : a.html ? registerHtml(reg) : registerMarkdown(reg);
   } else {
-    const r = classify(input.system ?? input, { asOf, company: input.company ?? {} });
+    const r = screen(input.system ?? input, { asOf, company: input.company ?? {} });
     text = a.json ? JSON.stringify(r, null, 2) : a.html ? checkHtml(r, asOf) : checkMarkdown(r, asOf);
   }
   if (a.out) {

@@ -84,6 +84,7 @@ Generative systems placed on the market **before 2 August 2026** have until **2 
 - `publicAuthority`, `publicService`: the deployer is a public body, or a private body providing public services. Adds the fundamental rights impact assessment (Art. 27) and, for public authorities, registration.
 - `personalData`: adds a GDPR impact assessment note. The AI Act does not replace the GDPR.
 - `context`: facts worth showing, for example why something is **not** high-risk.
+- `ownerRole`, `stopRole`: the role that owns the system and the role that can switch it off. Roles, never names. Empty values are flagged as missing in the register; they don't change the class. See [discovery.md](discovery.md).
 
 ## Examples of judgement
 
