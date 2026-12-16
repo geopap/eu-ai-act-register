@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { classify, register, registerMarkdown, checkMarkdown, literacyPlan, validate } from '../scripts/aiact.mjs';
+import { classify, screen, register, registerMarkdown, checkMarkdown, literacyPlan, validate } from '../scripts/aiact.mjs';
 import { PROHIBITED, ANNEX_III, TRANSPARENCY, DEROGATIONS, TIMELINE, LEGAL_BASIS } from '../scripts/rules.mjs';
 
 const AS_OF = '2026-11-28';
@@ -185,7 +185,7 @@ test('committed examples match what the script generates', () => {
     const input = JSON.parse(readFileSync(jsonPath, 'utf8'));
     const generated = mode === 'register'
       ? registerMarkdown(register(input, { asOf: AS_OF }))
-      : checkMarkdown(classify(input.system ?? input, { asOf: AS_OF, company: input.company ?? {} }), AS_OF);
+      : checkMarkdown(screen(input.system ?? input, { asOf: AS_OF, company: input.company ?? {} }), AS_OF);
     assert.equal(readFileSync(mdPath, 'utf8').trim(), generated.trim(), `${name}.md is out of date: regenerate it`);
   }
 });
@@ -356,4 +356,50 @@ test('questions.md states the same check date as the rules, and SKILL.md links i
   assert.ok(skill.includes(fmtDate(LEGAL_BASIS.checked)), 'check date in SKILL.md');
   assert.ok(skill.includes('reference/questions.md'));
   assert.ok(q.includes('## Not covered by the checked sources'));
+});
+
+test('review triggers: each one is confirmed by re-running the classification', async () => {
+  const { reviewTriggers } = await import('../scripts/aiact.mjs');
+  const opts = { asOf: AS_OF };
+  const copilot = { name: 'Copilot', sourcing: 'vendor', transparency: ['synthetic'] };
+  const t = reviewTriggers(copilot, opts);
+  assert.equal(classify(copilot, opts).tier, 'minimal');
+  assert.ok(t.some((x) => x.ref === 'Art. 6(2), Annex III' && x.becomes === 'High-risk'));
+  assert.ok(t.some((x) => x.ref === 'Art. 50(4)' && x.becomes === 'Transparency duties'));
+  const cv = { name: 'CV screening', sourcing: 'vendor', annexIII: ['recruitment'] };
+  const tc = reviewTriggers(cv, opts);
+  assert.deepEqual(tc.map((x) => x.becomes), ['you also become its provider', 'you also become its provider']);
+  assert.ok(!tc.some((x) => x.ref.startsWith('Art. 6(2)')), 'no people-decision trigger for a system that is already high-risk');
+  const derog = { name: 'Interview scheduler', sourcing: 'vendor', annexIII: ['recruitment'], derogation: 'narrow-task' };
+  const td = reviewTriggers(derog, opts);
+  assert.ok(td.some((x) => x.short === 'Starts profiling people' && x.becomes === 'High-risk'));
+  assert.equal(reviewTriggers({ name: 'Banned', sourcing: 'vendor', prohibited: ['social-scoring'] }, opts).length, 0);
+  const swiss = { name: 'CH tool', sourcing: 'vendor', annexIII: ['recruitment'] };
+  const ts = reviewTriggers(swiss, { ...opts, company: { euEstablished: false } });
+  assert.deepEqual(ts.map((x) => x.ref), ['Art. 2(1)(c)']);
+});
+
+test('ownership: roles carried through, gaps counted, plain "Owner" column ignored', async () => {
+  const { importCsv } = await import('../scripts/import.mjs');
+  const csv = 'AI system,Who built it,Owner (role),Who can stop it (role),Owner\nCopilot,Vendor (bought),IT service owner,,jane.doe@example.com\n';
+  const { input, ignored } = importCsv(csv, { company: 'X' });
+  assert.equal(input.systems[0].ownerRole, 'IT service owner');
+  assert.equal(input.systems[0].stopRole, undefined);
+  assert.ok(ignored.includes('Owner'));
+  assert.ok(!JSON.stringify(input).includes('jane.doe'));
+  const reg = register(input, { asOf: AS_OF });
+  const md = registerMarkdown(reg);
+  assert.match(md, /\| Copilot \| IT service owner \| \*\*missing\*\* \|/);
+  assert.match(md, /1 of 1 systems have no named owner or off switch/);
+  assert.match(md, /## Have you found all your AI\?/);
+  assert.ok(!/every six months/.test(md), 'no fixed review interval');
+});
+
+test('discovery checklist and ownership appear in the HTML register', async () => {
+  const { registerHtml } = await import('../scripts/html.mjs');
+  const input = JSON.parse(readFileSync(fileURLToPath(new URL('../examples/company-register.json', import.meta.url)), 'utf8'));
+  const html = registerHtml(register(input, { asOf: AS_OF }));
+  assert.ok(html.includes('<h2>Ownership and review</h2>'));
+  assert.ok(html.includes('<h2>Have you found all your AI?</h2>'));
+  assert.ok(html.includes('4 of 12 systems have no named owner or off switch'));
 });

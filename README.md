@@ -29,6 +29,8 @@ Every company using AI now has to answer: **which of our AI tools does the AI Ac
 | **The code decides, the AI explains** | Class, role, dates and obligations come from a small, tested script ([`scripts/aiact.mjs`](scripts/aiact.mjs)). The same answers always give the same result, so it can be audited. |
 | **Duties follow your role** | Using a vendor chatbot is not the same as building one: Art. 50(1) disclosure is the provider's duty, deep-fake labelling the deployer's. The register gets this right per system. |
 | **An honest AI-literacy plan** | Role-based needs and measures, an evidence log, and the Commission's position that **no certificate** is required |
+| **Knows when to look again** | For each tool, the register lists the changes in use that would change its class or your role, found by re-running the classification: *"Copilot: used for decisions about people → high-risk"*. Review when the use changes, not on a fixed calendar. |
+| **Owned, and complete** | An owner and someone who can switch it off for every system (roles, not names), with gaps flagged; and a checklist for finding the AI tools that never made it onto the list |
 | **A proportionate verdict** | Minimal risk gets "AI literacy only", not a 200-point checklist |
 | **Companies outside the EU** | When the Act reaches a Swiss or other non-EU company, and when it doesn't ([example](examples/swiss-company.md)) |
 | **Conservative and cited** | When a fact is unclear, the higher class is used and the question is listed. Every conclusion cites its article. |

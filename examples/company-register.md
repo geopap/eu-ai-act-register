@@ -155,6 +155,38 @@ AI literacy (Art. 4) applies to every system in scope and is covered once, in th
 - **Microsoft 365 Copilot**: minimal risk. No prohibited practice, no high-risk use and no transparency duty for your role. *(Art. 5, 6, 50)* Microsoft, as provider, also carries the obligations for its general-purpose AI models (Chapter V). Art. 50(2) (it generates synthetic audio, image, video or text) is the provider’s duty, not yours. Check that your provider meets it. Personal data: check whether a GDPR data protection impact assessment (GDPR Art. 35) is required.
 - **Payment fraud detection**: minimal risk. No prohibited practice, no high-risk use and no transparency duty for your role. *(Art. 5, 6, 50)* Fraud detection is explicitly excluded from the credit-scoring use case in Annex III(5)(b). Personal data: check whether a GDPR data protection impact assessment (GDPR Art. 35) is required.
 
+## Ownership and review
+
+Every system needs an owner who answers for it and someone who can switch it off, as roles rather than names. Review a system when its use changes, not on a fixed calendar: the triggers below are the changes that would change its class or your role.
+
+| AI system | Owner | Can stop it | Review when (class-changing) |
+|---|---|---|---|
+| Call-centre emotion monitoring | **missing** | **missing** | General triggers only |
+| CEO voice clone for internal videos | Head of Internal Communications | **missing** | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+| Website service chatbot | Head of Customer Service | Digital & data team lead | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+| Credit scoring for heat-pump financing | Head of Consumer Finance | Credit risk manager (oversight lead) | Substantially modified, or a new purpose: **you also become its provider** *(Art. 25(1)(b), (c))*<br>Your name or trademark on it: **you also become its provider** *(Art. 25(1)(a))* |
+| CV screening in recruiting | Head of Recruiting | HR systems administrator (oversight lead) | Substantially modified, or a new purpose: **you also become its provider** *(Art. 25(1)(b), (c))*<br>Your name or trademark on it: **you also become its provider** *(Art. 25(1)(a))* |
+| Field-technician performance ranking | Head of Field Service | Digital & data team lead | General triggers only |
+| Heat-pump predictive maintenance | Head of Service Planning | Digital & data team lead | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+| Installer route optimisation | **missing** | **missing** | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+| Invoice data extraction | Head of Finance Operations | Finance systems administrator | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+| Marketing image and copy generator | **missing** | **missing** | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)*<br>Realistic content of real people or events published: **Transparency duties** *(Art. 50(4))* |
+| Microsoft 365 Copilot | IT service owner, Workplace | IT service owner, Workplace | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)*<br>Realistic content of real people or events published: **Transparency duties** *(Art. 50(4))* |
+| Payment fraud detection | Head of Finance Operations | Finance systems administrator | Used for decisions about people: **High-risk** *(Art. 6(2), Annex III)* |
+
+**4 of 12 systems have no named owner or off switch.** Name them as roles.
+
+For high-risk systems you use, the person who can stop it should be the human-oversight lead, with the competence, training and authority to act (Art. 26(2)).
+
+**Review every system when there is:**
+
+- A new purpose, or a new group of users
+- New kinds of data, especially personal or sensitive data
+- More autonomy: from suggesting to deciding, or less human review of its results
+- A new vendor, model or major version, or a change to how you modified it
+- Use in new countries, especially the first use of its output in the EU
+- An incident, a complaint, or a wrong result that affected someone
+
 ## AI-literacy plan (Art. 4)
 
 Providers and deployers must take measures to support the AI literacy of staff and others using AI on their behalf, such as contractors. No certificate, fixed course or specific level is required; an internal record is enough evidence.
@@ -175,7 +207,7 @@ Providers and deployers must take measures to support the AI literacy of staff a
 | Office staff | Microsoft 365 Copilot | Baseline only | – |
 | Service planners | Heat-pump predictive maintenance | Baseline only | – |
 
-**Evidence log** (keep it internally; review it when tools or roles change, for example every six months as good practice):
+**Evidence log** (keep it internally; review it when tools or roles change):
 
 | Date | Group | Measure | Who took part | Next review |
 |---|---|---|---|---|
@@ -195,6 +227,19 @@ Providers and deployers must take measures to support the AI literacy of staff a
 - **2 December 2027**: High-risk obligations for Annex III systems
 - **2 August 2028**: High-risk obligations for systems in products covered by Annex I
 - **2 August 2030**: High-risk systems used by public authorities, already on the market: full compliance
+
+## Have you found all your AI?
+
+A register is only as complete as its list. Check these sources for tools that are missing:
+
+- [ ] Spend: expense reports, company cards and purchase orders for AI subscriptions
+- [ ] AI features switched on inside software you already use: CRM, HR and recruiting, helpdesk, office suite, analytics, ERP (check admin settings and vendor release notes)
+- [ ] Browser extensions and plug-ins: writing assistants, translators, summarisers
+- [ ] Meeting recorders and note-takers that join calls
+- [ ] Single sign-on and app logs: new apps connected with company accounts
+- [ ] IT and data teams: scripts, models, API keys and cloud bills for AI services
+- [ ] Suppliers and agencies that use AI on your behalf, for example to screen applicants or answer customers
+- [ ] Ask each team: "Which tools help you write, analyse, decide or talk to customers, including free ones?"
 
 ---
 *Screening, not legal advice. Legal basis: Regulation (EU) 2024/1689 (AI Act), as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI), OJ L of 24 July 2026, checked on 28 November 2026. Confirm high-risk and prohibited results with legal counsel before deciding. Generated by [eu-ai-act-register](https://github.com/geopap/eu-ai-act-register) rules v1.0.0.*

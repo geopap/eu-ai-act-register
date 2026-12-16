@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 (16 December 2026)
+
+Based on reader feedback: a register only works if someone owns each entry and can switch the tool off, it needs review triggers when the use, data or autonomy changes, and the real risk is the tool that never made it onto the list.
+
+- **Review triggers, computed per system.** The script changes one fact at a time (used for decisions about people, starts profiling, substantial modification, your name on it, realistic content of real people, emotion inference at work, output used in the EU), re-runs the classification and lists only the changes that would change the class or your role, with the article. Plus general triggers for every system. Replaces "every six months" wording: review when the use changes.
+- **Owner and off switch** per system (`ownerRole`, `stopRole`, roles not names), in the register, the HTML page and both templates. Missing values are flagged. For high-risk systems used as deployer, the off switch is linked to the human-oversight lead (Art. 26(2)).
+- **Discovery checklist** for missing AI tools: new `reference/discovery.md`, offered before the first register, at the end of every register, and as a "Find your AI tools" sheet in the Excel template.
+- CSV import: "Owner (role)" and "Who can stop it (role)" columns; a plain "Owner" column is still ignored because it usually holds names.
+- Example company: owner roles for 9 of 12 systems, so the example shows the gaps. 3 new tests, 34 in total.
+
 ## 1.3.0 (10 December 2026)
 
 - **AI-literacy training kit** (`training` command, Markdown or `--html`). Built from the register: who needs which module (basics for everyone; human oversight for users of high-risk systems, Art. 26(2); provider duties for teams that build AI; labelling, Art. 50(4); notices, Art. 50(3)), each with learning goals, a timed agenda, exercises using the organisation's own systems, and a knowledge check with answers. Plus a one-page usage guideline and an evidence log pre-filled with the planned sessions. Places that need the organisation's own rules are marked "[to fill in: …]"; the skill fills them only with what the user says.

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { COLUMNS, TEMPLATE_HEADERS } from '../scripts/import.mjs';
-import { PROHIBITED, ANNEX_III, TRANSPARENCY, DEROGATIONS } from '../scripts/rules.mjs';
+import { PROHIBITED, ANNEX_III, TRANSPARENCY, DEROGATIONS, DISCOVERY } from '../scripts/rules.mjs';
 
 const here = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const SOURCING_LABEL = { vendor: 'Vendor (bought)', 'in-house': 'In-house (we built it)', 'vendor-modified': 'Vendor, modified by us', 'own-name': 'Vendor, sold under our name' };
@@ -30,6 +30,8 @@ const HELP = {
   usedInternally: 'For systems you build: no if you only sell it and do not use it yourself.',
   users: 'Groups of people who use it, separated by ";" (roles, not names).',
   builders: 'Teams that build or change it, separated by ";".',
+  ownerRole: 'The role that answers for it, e.g. "Head of Recruiting". A role, not a name.',
+  stopRole: 'The role that can switch it off or suspend it. For high-risk systems: the human-oversight lead.',
   context: 'Facts worth showing with the result, separated by ";".',
   uncertain: 'Questions that could change the result, separated by ";".',
 };
@@ -56,6 +58,7 @@ if (process.argv.includes('--spec')) {
     types: fields.map((f) => COLUMNS[f][0]),
     help: fields.map((f) => HELP[f]),
     sourcing: Object.values(SOURCING_LABEL),
+    discovery: DISCOVERY,
     keys: { 'Used for decisions about people': keys(ANNEX_III), 'Prohibited practice': keys(PROHIBITED), Transparency: keys(TRANSPARENCY), 'Art. 6(3) exception': keys(DEROGATIONS) },
   }));
 } else {

@@ -26,6 +26,12 @@ Screening as of 28 November 2026.
 - As deployer you rely on the provider’s conformity assessment. Ask the vendor now for its compliance plan, instructions for use and the date its system will conform.
 - Personal data: a GDPR data protection impact assessment is likely required; use the provider’s information under Art. 13 for it.
 
+**Owner:** not named yet · **Can stop it:** not named yet
+
+**Review it when its use changes**
+- If you modify it substantially or change its intended purpose: **you also become its provider** *(Art. 25(1)(b), (c))*
+- If you put your own name or trademark on it: **you also become its provider** *(Art. 25(1)(a))*
+
 ## AI-literacy plan (Art. 4)
 
 Providers and deployers must take measures to support the AI literacy of staff and others using AI on their behalf, such as contractors. No certificate, fixed course or specific level is required; an internal record is enough evidence.
@@ -37,7 +43,7 @@ Providers and deployers must take measures to support the AI literacy of staff a
 | Hiring managers | CV screening in recruiting | Human oversight of a high-risk system: its instructions for use, limits and known risks, automation bias, how to override or stop it, logging and reporting (Art. 26(2)) | Hands-on training on the system before go-live, with a named oversight lead. Reading the instructions for use alone is not sufficient for high-risk deployers. |
 | HR recruiters | CV screening in recruiting | Human oversight of a high-risk system: its instructions for use, limits and known risks, automation bias, how to override or stop it, logging and reporting (Art. 26(2)) | Hands-on training on the system before go-live, with a named oversight lead. Reading the instructions for use alone is not sufficient for high-risk deployers. |
 
-**Evidence log** (keep it internally; review it when tools or roles change, for example every six months as good practice):
+**Evidence log** (keep it internally; review it when tools or roles change):
 
 | Date | Group | Measure | Who took part | Next review |
 |---|---|---|---|---|

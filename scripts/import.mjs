@@ -3,7 +3,8 @@
 //
 // Rules: plain-language headers or the JSON field names; comma or semicolon separated (detected);
 // lists in a cell separated by ";" (or "," for keys); yes/no cells; unknown columns are ignored and reported,
-// so columns with owners' names or e-mail addresses never reach the register.
+// so columns with owners' names or e-mail addresses never reach the register. Owners are
+// recorded as roles ("Owner (role)"); a plain "Owner" column is ignored, because it usually holds names.
 
 // ---------- CSV ----------
 export function parseCsv(text) {
@@ -58,6 +59,8 @@ export const COLUMNS = {
   usedInternally: ['bool', 'Used internally', 'We also use it'],
   users: ['list', 'Who uses it', 'Users'],
   builders: ['list', 'Who builds it', 'Builders'],
+  ownerRole: ['text', 'Owner (role)', 'Owner role', 'System owner role'],
+  stopRole: ['text', 'Who can stop it (role)', 'Can stop it', 'Off switch'],
   context: ['list', 'Notes', 'Context'],
   uncertain: ['list', 'Open questions', 'Uncertain'],
 };
